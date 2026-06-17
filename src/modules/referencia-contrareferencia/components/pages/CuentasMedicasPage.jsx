@@ -12,11 +12,11 @@ export default function CuentasMedicasPage() {
     const token = localStorage.getItem('tokenhusjp');
     const payload = token ? JSON.parse(atob(token.split('.')[1])) : {};
     // authorities: "ROLE_X" (string) o ["ROLE_X", "ROLE_Y"]
-    /* const roles = Array.isArray(payload.authorities)
+    
+    const roles = Array.isArray(payload.authorities)
         ? payload.authorities
-        : payload.authorities?.split(',').map(r => r.trim()) || []; */
+        : payload.authorities?.split(',').map(r => r.trim()) || [];
 
-    const roles = ['ROLE_REFERENCIA_VISTA', 'ROLE_FACTURACION_VISTA', 'ROLE_CUENTAS_MEDICAS_VISTA'];
 
     const tieneRol = (...rolesRequeridos) => rolesRequeridos.some(rol => roles.includes(rol));
 
