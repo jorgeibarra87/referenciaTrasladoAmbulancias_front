@@ -16,9 +16,11 @@ export default function TrasladosTotalPage() {
     const token = localStorage.getItem('tokenhusjp');
     const payload = token ? JSON.parse(atob(token.split('.')[1])) : {};
     // authorities: "ROLE_X" (string) o ["ROLE_X", "ROLE_Y"]
+
     const roles = Array.isArray(payload.authorities)
         ? payload.authorities
         : payload.authorities?.split(',').map(r => r.trim()) || [];
+
 
     const tieneRol = (...rolesRequeridos) => rolesRequeridos.some(rol => roles.includes(rol));
 
@@ -84,19 +86,19 @@ export default function TrasladosTotalPage() {
             >
                 <FontAwesomeIcon icon={faTruckMedical} className="w-4 h-4 text-white pr-2" />Traslados
             </button>
-            {tieneRol('ROLE_ADMINISTRADOR', 'ROLE_REFERENCIA_LIDER', 'ROLE_REFERENCIA_ASISTENTE') && (<button
+            {tieneRol('ROLE_ADMINISTRADOR', 'ROLE_REFERENCIA_LIDER', 'ROLE_REFERENCIA_ASISTENTE', 'ROLE_REFERENCIA_VISTA') && (<button
                 onClick={() => navigate('/referenciacontrareferencia/traslados')}
                 className="font-bold mx-2 my-6 px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-700"
             >
                 <FontAwesomeIcon icon={faFileEdit} className="w-4 h-4 text-white pr-2" />Referencia
             </button>)}
-            {tieneRol('ROLE_ADMINISTRADOR', 'ROLE_FACTURACION_LIDER', 'ROLE_FACTURACION_ASISTENTE') && (<button
+            {tieneRol('ROLE_ADMINISTRADOR', 'ROLE_FACTURACION_LIDER', 'ROLE_FACTURACION_ASISTENTE', 'ROLE_FACTURACION_VISTA') && (<button
                 onClick={() => navigate('/referenciacontrareferencia/facturaciones')}
                 className="font-bold mx-2 my-6 px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-700"
             >
                 <FontAwesomeIcon icon={faDollar} className="w-4 h-4 text-white pr-2" />Facturación
             </button>)}
-            {tieneRol('ROLE_ADMINISTRADOR', 'ROLE_CUENTAS_MEDICAS_LIDER', 'ROLE_CUENTAS_MEDICAS_ASISTENTE') && (<button
+            {tieneRol('ROLE_ADMINISTRADOR', 'ROLE_CUENTAS_MEDICAS_LIDER', 'ROLE_CUENTAS_MEDICAS_ASISTENTE', 'ROLE_CUENTAS_MEDICAS_VISTA') && (<button
                 onClick={() => navigate('/referenciacontrareferencia/cuentas-medicas')}
                 className="font-bold mx-2 my-6 px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-700"
             >
