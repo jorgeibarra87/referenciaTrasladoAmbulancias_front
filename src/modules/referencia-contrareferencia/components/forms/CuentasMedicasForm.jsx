@@ -230,7 +230,7 @@ export default function CuentasMedicasForm({ cuentas, onSaved }) {
                             <option value="">-- Seleccionar traslado --</option>
                             {trasladosEncontrados.map((t) => (
                                 <option key={t.id} value={t.id}>
-                                    {`ID: ${t.id} | fecha: ${t.fechaTraslado} | tipo: ${t.tipoTraslado} | destino: ${t.destino} | estado: ${t.estado}`}
+                                    {`ID: ${t.id} | fecha: ${t.fechaTraslado} | tipo: ${(t.tipoTraslado && typeof t.tipoTraslado === 'object' ? t.tipoTraslado.nombre ?? t.tipoTraslado.codigo : t.tipoTraslado) ?? ''} | destino: ${t.destino} | estado: ${t.estado}`}
                                 </option>
                             ))}
                         </select>

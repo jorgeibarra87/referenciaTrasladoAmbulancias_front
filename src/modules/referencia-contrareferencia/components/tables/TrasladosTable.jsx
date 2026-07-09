@@ -7,6 +7,11 @@ import { cambiarEstadoTraslado, obtenerTraslados } from '../../../referencia-con
 
 const PAGE_SIZE = 50; // máximo por página
 
+const valorCelda = (val) => {
+    if (val && typeof val === 'object') return val.nombre ?? val.codigo ?? '';
+    return val ?? '';
+};
+
 export default function TrasladosTable({ onEdit = () => { }, reloadFlag }) {
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -277,15 +282,15 @@ ${seleccionados.size} traslado(s)?`
                                     <td className="border-r px-1 py-0.5">{t.documento}</td>
                                     <td className="border-r px-1 py-0.5">{t.ingreso}</td>
                                     <td className="border-r px-1 py-0.5">{t.eps}</td>
-                                    <td className="border-r px-1 py-0.5">{t.tipoTraslado}</td>
+                                    <td className="border-r px-1 py-0.5">{valorCelda(t.tipoTraslado)}</td>
                                     <td className="border-r px-1 py-0.5">{t.servicio}</td>
                                     <td className="border-r px-1 py-0.5">{t.destino}</td>
                                     <td className="border-r px-1 py-0.5">{t.ciudad}</td>
                                     <td className="border-r px-1 py-0.5">{t.autorizacion}</td>
-                                    <td className="border-r px-1 py-0.5">{t.auxiliarReferencia}</td>
-                                    <td className="border-r px-1 py-0.5">{t.auxiliarAmbulancia}</td>
+                                    <td className="border-r px-1 py-0.5">{valorCelda(t.auxiliarReferencia)}</td>
+                                    <td className="border-r px-1 py-0.5">{valorCelda(t.auxiliarAmbulancia)}</td>
                                     <td className="border-r px-1 py-0.5">{t.medicamentos?.join(', ') || ''}</td>
-                                    <td className="border-r px-1 py-0.5">{t.archivo}</td>
+                                    <td className="border-r px-1 py-0.5">{valorCelda(t.archivo)}</td>
                                     <td className="border-r px-1 py-0.5">{t.observaciones}</td>
                                     <td className={`border-r px-1 py-0.5 font-semibold ${t.estado === "PENDIENTE" ? "bg-yellow-300" : ""} ${t.estado === "VALIDADO" ? "bg-green-400" : ""}`}
                                     >

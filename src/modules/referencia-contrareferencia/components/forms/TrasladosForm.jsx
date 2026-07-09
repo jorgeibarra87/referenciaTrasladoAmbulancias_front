@@ -3,6 +3,7 @@ import { faArrowsRotate, faPlus, faMagnifyingGlass } from '@fortawesome/free-sol
 import { useEffect, useState } from 'react';
 import { guardarTraslado, actualizarTraslado } from '../../../referencia-contrareferencia/api/trasladosService';
 import { obtenerInformacionCompletaPaciente } from '../../../../modules/dinamica/api/genPacienService';
+import { obtenerTiposTraslado, obtenerArchivos, obtenerAuxiliaresReferencia, obtenerAuxiliaresAmbulancia } from '../../../referencia-contrareferencia/api/catalogosService';
 import Loader from '../../../../shared/components/Loader';
 
 const INPUT_CLASS = "border-2 border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent";
@@ -33,6 +34,12 @@ export default function TrasladosForm({ traslado, onSaved }) {
     const [medicamentosTexto, setMedicamentosTexto] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+
+    const [opcionesTipoTraslado, setOpcionesTipoTraslado] = useState([]);
+    const [opcionesArchivo, setOpcionesArchivo] = useState([]);
+    const [opcionesAuxRef, setOpcionesAuxRef] = useState([]);
+    const [opcionesAuxAmb, setOpcionesAuxAmb] = useState([]);
+    const [cargandoCatalogos, setCargandoCatalogos] = useState(true);
 
     useEffect(() => {
         if (traslado) {
@@ -149,9 +156,31 @@ export default function TrasladosForm({ traslado, onSaved }) {
         }
     }, [dataUsuario, traslado]);
 
+    useEffect(() => {
+        const cargarCatalogos = async () => {
+            try {
+                const [tipos, archivos, auxRef, auxAmb] = await Promise.all([
+                    obtenerTiposTraslado(),
+                    obtenerArchivos(),
+                    obtenerAuxiliaresReferencia(),
+                    obtenerAuxiliaresAmbulancia()
+                ]);
+                setOpcionesTipoTraslado(tipos);
+                setOpcionesArchivo(archivos);
+                setOpcionesAuxRef(auxRef);
+                setOpcionesAuxAmb(auxAmb);
+            } catch (err) {
+                console.error('Error al cargar catálogos', err);
+            } finally {
+                setCargandoCatalogos(false);
+            }
+        };
+        cargarCatalogos();
+    }, []);
+
     return (
         <div className="bg-white shadow-md rounded-lg p-2 mb-2">
-            {loading && (<Loader />)}
+            {(loading || cargandoCatalogos) && (<Loader />)}
 
             {error && (
                 <div className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
@@ -242,12 +271,11 @@ export default function TrasladosForm({ traslado, onSaved }) {
                     <select value={formData.tipoTraslado}
                         onChange={e => handleChange('tipoTraslado', e.target.value)}
                         className="input-field border-2 border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required >
+                        required disabled={cargandoCatalogos}>
                         <option value="">-- Seleccionar --</option>
-                        <option value="TBS">TBS</option>
-                        <option value="TBR">TBR</option>
-                        <option value="TMS">TMS</option>
-                        <option value="TMR">TMR</option>
+                        {opcionesTipoTraslado.map(op => (
+                            <option key={op.id} value={op.codigo}>{op.codigo}</option>
+                        ))}
                     </select>
                 </div>
 
@@ -284,17 +312,11 @@ export default function TrasladosForm({ traslado, onSaved }) {
                     <select value={formData.auxiliarReferencia}
                         onChange={e => handleChange('auxiliarReferencia', e.target.value)}
                         className="input-field border-2 border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
+                        disabled={cargandoCatalogos}>
                         <option value="">-- Seleccionar --</option>
-                        <option value="MAILY BASTIDAS">MAILY BASTIDAS</option>
-                        <option value="PAOLA ORTIZ">PAOLA ORTIZ</option>
-                        <option value="DANIELA GALINDO">DANIELA GALINDO</option>
-                        <option value="XIMENA ORDOÑEZ">XIMENA ORDOÑEZ</option>
-                        <option value="SANDRA MORCILLO">SANDRA MORCILLO</option>
-                        <option value="ALEXIS HOYOS">ALEXIS HOYOS</option>
-                        <option value="ADRIANA MANCHOLA">ADRIANA MANCHOLA</option>
-                        <option value="VIVIANA RUBIO">VIVIANA RUBIO</option>
-                        <option value="DEIVY CASTILLO">DEIVY CASTILLO</option>
+                        {opcionesAuxRef.map(op => (
+                            <option key={op.id} value={op.nombre}>{op.nombre}</option>
+                        ))}
                     </select>
                 </div>
 
@@ -303,14 +325,11 @@ export default function TrasladosForm({ traslado, onSaved }) {
                     <select value={formData.auxiliarAmbulancia}
                         onChange={e => handleChange('auxiliarAmbulancia', e.target.value)}
                         className="input-field border-2 border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
+                        disabled={cargandoCatalogos}>
                         <option value="">-- Seleccionar --</option>
-                        <option value="MAURICIO MACIAS">MAURICIO MACIAS</option>
-                        <option value="STEVEN SARRIA">STEVEN SARRIA</option>
-                        <option value="NATALIA BASTIDAS">NATALIA BASTIDAS</option>
-                        <option value="VIVIANA SANCHEZ">VIVIANA SANCHEZ</option>
-                        <option value="LORENA RIVERA">LORENA RIVERA</option>
-                        <option value="YENNY CAMAYO COMETA">YENNY CAMAYO COMETA</option>
+                        {opcionesAuxAmb.map(op => (
+                            <option key={op.id} value={op.nombre}>{op.nombre}</option>
+                        ))}
                     </select>
                 </div>
 
@@ -331,10 +350,11 @@ export default function TrasladosForm({ traslado, onSaved }) {
                     <select value={formData.archivo}
                         onChange={e => handleChange('archivo', e.target.value)}
                         className="input-field border-2 border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required >
+                        required disabled={cargandoCatalogos}>
                         <option value="">-- Seleccionar --</option>
-                        <option value="REFERENCIA_Y_SOLICITUDES">REFERENCIA Y SOLICITUDES</option>
-                        <option value="CONSULTAR_ARCHIVOS_ADJUNTOS">CONSULTAR ARCHIVOS ADJUNTOS</option>
+                        {opcionesArchivo.map(op => (
+                            <option key={op.id} value={op.codigo}>{op.nombre}</option>
+                        ))}
                     </select>
                 </div>
 
